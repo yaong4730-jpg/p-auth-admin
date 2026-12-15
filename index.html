@@ -5,88 +5,493 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#050505">
-<title>인증인 관리자</title>
+<title>𝐏 관리자 페이지</title>
+
 <style>
-*{box-sizing:border-box;margin:0;padding:0}
-body{min-height:100vh;background:#050505;color:white;font-family:Arial,sans-serif;overflow-x:hidden}
-.stars{position:fixed;inset:0;pointer-events:none;background-image:radial-gradient(1px 1px at 20% 30%,#fff 99%,transparent),radial-gradient(1px 1px at 70% 60%,#fff 99%,transparent),radial-gradient(2px 2px at 40% 80%,#fff 99%,transparent),radial-gradient(1px 1px at 90% 20%,#fff 99%,transparent);background-size:180px 180px;opacity:.35}
-.container{width:min(480px,calc(100% - 32px));margin:auto;padding:55px 0;position:relative;z-index:1}
-.panel{background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.14);border-radius:22px;padding:25px;backdrop-filter:blur(22px);box-shadow:0 15px 60px #0006}
-h1{font-size:25px;margin-bottom:9px}
-.subtitle{color:#999;font-size:13px;margin-bottom:25px}
-h2{font-size:16px;margin:24px 0 13px}
-input{width:100%;padding:14px;margin-bottom:12px;border-radius:12px;border:1px solid #333;outline:none;background:#0009;color:white;font-size:14px}
-input:focus{border-color:#aaa}
-button{width:100%;padding:14px;border:0;border-radius:12px;background:#fff;color:#000;font-weight:bold;cursor:pointer}
-button:disabled{opacity:.5;cursor:wait}
-.error{color:#ffb4b4;font-size:12px;margin-top:12px;display:none;white-space:pre-wrap}
-.status{color:#aaa;font-size:12px;margin-top:12px;white-space:pre-wrap}
-#dashboard{display:none}
-.member{padding:14px;margin-top:10px;border:1px solid #333;background:#ffffff09;border-radius:13px;display:flex;align-items:center;gap:12px}
-.member img{width:43px;height:43px;border-radius:50%;object-fit:cover;background:#333}
-.member-info{flex:1;min-width:0}
-.member-info strong{display:block;font-size:14px;overflow-wrap:anywhere}
-.member-info a{display:block;color:#aaa;font-size:11px;margin-top:5px;overflow-wrap:anywhere}
-.remove{width:auto;padding:9px 12px;flex-shrink:0;font-size:12px}
-.count{color:#aaa;font-size:12px;margin-top:12px}
-.note{font-size:11px;color:#888;line-height:1.6;margin-top:10px}
+@import url('https://fonts.googleapis.com/css2?family=Pretendard:wght@300;400;500;600;700;800&display=swap');
+
+:root {
+  color-scheme: dark;
+  --bg: #050505;
+  --panel: rgba(255,255,255,.055);
+  --border: rgba(255,255,255,.12);
+  --text: #fff;
+  --muted: #929292;
+  --input: rgba(255,255,255,.07);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  min-height: 100vh;
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Pretendard', sans-serif;
+  overflow-x: hidden;
+}
+
+#stars {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+}
+
+.star {
+  position: absolute;
+  width: 2px;
+  height: 2px;
+  border-radius: 50%;
+  background: white;
+  opacity: .45;
+  animation: twinkle 3s infinite ease-in-out;
+}
+
+@keyframes twinkle {
+  0%,100% { opacity: .15; }
+  50% { opacity: .8; }
+}
+
+.container {
+  position: relative;
+  z-index: 1;
+  width: min(100% - 32px, 520px);
+  margin: 0 auto;
+  padding: 65px 0;
+}
+
+.header {
+  text-align: center;
+  margin-bottom: 32px;
+}
+
+.logo {
+  font-size: 38px;
+  font-weight: 800;
+  letter-spacing: -2px;
+}
+
+.subtitle {
+  margin-top: 9px;
+  color: var(--muted);
+  font-size: 12px;
+  letter-spacing: 3px;
+}
+
+.panel {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 23px;
+  padding: 25px;
+  backdrop-filter: blur(25px);
+  -webkit-backdrop-filter: blur(25px);
+  box-shadow: 0 20px 70px rgba(0,0,0,.35);
+}
+
+.section-title {
+  font-size: 19px;
+  font-weight: 700;
+  margin-bottom: 7px;
+}
+
+.description {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.6;
+  margin-bottom: 24px;
+}
+
+.field {
+  margin-bottom: 17px;
+}
+
+label {
+  display: block;
+  font-size: 12px;
+  color: #c8c8c8;
+  margin-bottom: 9px;
+}
+
+input {
+  width: 100%;
+  height: 46px;
+  padding: 0 14px;
+  background: var(--input);
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  color: white;
+  outline: none;
+  font-family: inherit;
+  font-size: 14px;
+  transition: .2s;
+}
+
+input:focus {
+  border-color: rgba(255,255,255,.55);
+  background: rgba(255,255,255,.1);
+}
+
+input::placeholder {
+  color: #777;
+}
+
+button {
+  border: 0;
+  cursor: pointer;
+  font-family: inherit;
+  transition: .2s;
+}
+
+button:disabled {
+  opacity: .5;
+  cursor: not-allowed;
+}
+
+.primary {
+  width: 100%;
+  height: 47px;
+  background: white;
+  color: black;
+  border-radius: 11px;
+  font-weight: 700;
+  font-size: 14px;
+}
+
+.primary:hover:not(:disabled) {
+  background: #dedede;
+  transform: translateY(-1px);
+}
+
+.secondary {
+  width: 100%;
+  height: 43px;
+  background: rgba(255,255,255,.1);
+  color: white;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.secondary:hover:not(:disabled) {
+  background: rgba(255,255,255,.17);
+}
+
+.danger {
+  padding: 9px 13px;
+  background: rgba(255,75,75,.12);
+  color: #ff7777;
+  border: 1px solid rgba(255,75,75,.2);
+  border-radius: 9px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.status {
+  margin-top: 14px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.6;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.error {
+  color: #ff7777;
+}
+
+.success {
+  color: #a5e6b5;
+}
+
+.hidden {
+  display: none !important;
+}
+
+.divider {
+  height: 1px;
+  background: var(--border);
+  margin: 25px 0;
+}
+
+.topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 23px;
+}
+
+.topbar h2 {
+  font-size: 18px;
+}
+
+.top-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.small-btn {
+  background: rgba(255,255,255,.1);
+  color: white;
+  border: 1px solid var(--border);
+  padding: 9px 12px;
+  border-radius: 9px;
+  font-size: 12px;
+}
+
+.member {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 13px;
+  border: 1px solid var(--border);
+  background: rgba(255,255,255,.035);
+  border-radius: 14px;
+  margin-bottom: 10px;
+  min-width: 0;
+}
+
+.member img {
+  width: 47px;
+  height: 47px;
+  border-radius: 13px;
+  object-fit: cover;
+  background: #222;
+  flex-shrink: 0;
+}
+
+.member-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.member-name {
+  font-size: 14px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.member-status {
+  margin-top: 5px;
+  color: #aaa;
+  font-size: 11px;
+}
+
+.empty {
+  text-align: center;
+  color: #888;
+  padding: 32px 10px;
+  font-size: 13px;
+  border: 1px dashed var(--border);
+  border-radius: 13px;
+}
+
+.preview-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  background: rgba(255,255,255,.04);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  margin-bottom: 18px;
+}
+
+.preview-row img {
+  width: 45px;
+  height: 45px;
+  border-radius: 12px;
+  object-fit: cover;
+  background: #222;
+}
+
+.preview-text {
+  font-size: 12px;
+  color: #aaa;
+  line-height: 1.5;
+}
+
+.footer {
+  text-align: center;
+  margin-top: 25px;
+  color: #555;
+  font-size: 10px;
+  letter-spacing: 2px;
+}
+
+@media(max-width:420px) {
+  .container { padding-top: 40px; }
+  .panel { padding: 20px; }
+  .topbar { align-items: flex-start; }
+}
 </style>
 </head>
+
 <body>
-<div class="stars"></div>
+
+<div id="stars"></div>
+
 <main class="container">
 
-<section class="panel" id="login">
-<h1>관리자 로그인</h1>
-<p class="subtitle">인증인 목록 관리 시스템</p>
-<form id="loginForm">
-<input type="password" id="password" placeholder="관리자 비밀번호" autocomplete="current-password" required>
-<button id="loginButton" type="submit">로그인</button>
-</form>
-<p class="error" id="loginError"></p>
-</section>
+  <header class="header">
+    <div class="logo">𝐏</div>
+    <div class="subtitle">ADMINISTRATION SYSTEM</div>
+  </header>
 
-<section class="panel" id="dashboard">
-<h1>인증인 관리자</h1>
-<p class="subtitle">인증인 목록을 관리합니다.</p>
+  <!-- 로그인 -->
+  <section class="panel" id="loginPanel">
+    <h2 class="section-title">관리자 로그인</h2>
+    <p class="description">
+      관리자 인증을 진행해 주세요.
+    </p>
 
-<form id="addForm">
-<h2>인증인 추가</h2>
-<input id="nickname" placeholder="인증인 이름 / 닉네임" maxlength="60" required>
-<input id="profile" type="url" placeholder="카카오 오픈프로필 HTTPS 주소" required>
-<input id="avatar" type="url" placeholder="프로필 사진 HTTPS 주소 (선택)">
-<button id="addButton" type="submit">인증인 추가</button>
-</form>
+    <form id="loginForm">
+      <div class="field">
+        <label for="password">관리자 비밀번호</label>
+        <input
+          id="password"
+          type="password"
+          placeholder="비밀번호 입력"
+          autocomplete="current-password"
+          required
+        >
+      </div>
 
-<p class="note">사진 주소를 입력하지 않으면 기본 아이콘이 표시됩니다. 카카오 프로필 사진 주소를 직접 입력해 주세요.</p>
+      <button class="primary" id="loginButton" type="submit">
+        로그인
+      </button>
+    </form>
 
-<h2>등록된 인증인</h2>
-<div id="members"></div>
-<p class="count" id="count">불러오는 중...</p>
-<p class="error" id="dashboardError"></p>
-<p class="status" id="status"></p>
+    <div class="status" id="loginStatus"></div>
+  </section>
 
-<h2>계정</h2>
-<button type="button" id="logoutButton">로그아웃</button>
-</section>
+  <!-- 관리자 대시보드 -->
+  <section class="panel hidden" id="dashboard">
+
+    <div class="topbar">
+      <div>
+        <h2>인증인 관리</h2>
+        <div class="status">𝐏 인증인 목록 관리 시스템</div>
+      </div>
+
+      <div class="top-actions">
+        <button class="small-btn" id="refreshButton">새로고침</button>
+        <button class="small-btn" id="logoutButton">로그아웃</button>
+      </div>
+    </div>
+
+    <!-- 인증인 목록 -->
+    <div id="memberList">
+      <div class="empty">목록을 불러오는 중...</div>
+    </div>
+
+    <div class="divider"></div>
+
+    <!-- 인증인 추가 -->
+    <h2 class="section-title">인증인 추가</h2>
+    <p class="description">
+      카카오 오픈프로필 주소를 입력하면 프로필 정보를 자동으로 조회합니다.
+    </p>
+
+    <form id="addForm">
+
+      <div class="field">
+        <label for="profile">카카오 오픈프로필 URL</label>
+        <input
+          id="profile"
+          type="url"
+          placeholder="https://open.kakao.com/..."
+          required
+        >
+      </div>
+
+      <button class="secondary" type="button" id="previewButton">
+        프로필 정보 가져오기
+      </button>
+
+      <div class="status" id="previewStatus">
+        프로필 주소를 입력하고 조회 버튼을 눌러 주세요.
+      </div>
+
+      <div class="preview-row hidden" id="previewBox">
+        <img id="previewImage" alt="프로필 미리보기">
+        <div class="preview-text" id="previewName">
+          프로필 미리보기
+        </div>
+      </div>
+
+      <div class="field" style="margin-top:20px">
+        <label for="nickname">프로필 이름</label>
+        <input
+          id="nickname"
+          type="text"
+          placeholder="인증인 이름"
+          required
+        >
+      </div>
+
+      <div class="field">
+        <label for="avatar">프로필 사진 URL</label>
+        <input
+          id="avatar"
+          type="url"
+          placeholder="https://..."
+          required
+        >
+      </div>
+
+      <button class="primary" id="addButton" type="submit">
+        인증인 추가
+      </button>
+
+    </form>
+
+    <div class="status" id="dashboardStatus"></div>
+
+  </section>
+
+  <footer class="footer">
+    POWERED BY 𝐏 AUTH SYSTEM
+  </footer>
+
 </main>
 
 <script>
+/* =========================
+   API 설정
+========================= */
+
 const API = "https://p-auth-api.yaong4730.workers.dev";
-const TOKEN_KEY = "p_auth_admin_token";
 
 const $ = id => document.getElementById(id);
+
+let token = localStorage.getItem("p_auth_admin_token") || "";
 let members = [];
 
-function showError(id, message) {
-  $(id).textContent = message;
-  $(id).style.display = "block";
+/* =========================
+   별 배경
+========================= */
+
+const stars = $("stars");
+
+for (let i = 0; i < 100; i++) {
+  const star = document.createElement("div");
+  star.className = "star";
+  star.style.left = Math.random() * 100 + "%";
+  star.style.top = Math.random() * 100 + "%";
+  star.style.animationDelay = Math.random() * 3 + "s";
+  stars.appendChild(star);
 }
 
-function clearMessage(id) {
-  $(id).textContent = "";
-  $(id).style.display = "none";
-}
+/* =========================
+   API 통신
+========================= */
 
 async function api(path, options = {}) {
   const headers = {
@@ -94,152 +499,339 @@ async function api(path, options = {}) {
     ...(options.headers || {})
   };
 
-  const token = sessionStorage.getItem(TOKEN_KEY);
-  if (token) headers.Authorization = "Bearer " + token;
+  if (token) {
+    headers.Authorization = "Bearer " + token;
+  }
 
-  const res = await fetch(API + path, {
+  const response = await fetch(API + path, {
     ...options,
     headers
   });
 
-  const data = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(data.error || "서버 요청에 실패했습니다.");
+  let data;
+
+  try {
+    data = await response.json();
+  } catch {
+    throw new Error("서버 응답을 읽을 수 없습니다.");
+  }
+
+  if (!response.ok) {
+    if (response.status === 401 && path !== "/login") {
+      logout();
+    }
+
+    throw new Error(data.error || "요청에 실패했습니다.");
+  }
+
   return data;
 }
 
-async function loadMembers() {
-  $("count").textContent = "불러오는 중...";
-  try {
-    const data = await api("/members");
-    members = Array.isArray(data.members) ? data.members : [];
-    renderMembers();
-  } catch (err) {
-    $("count").textContent = "목록을 불러오지 못했습니다.";
-    showError("dashboardError", err.message);
-  }
+/* =========================
+   화면 전환
+========================= */
+
+function showLogin() {
+  $("loginPanel").classList.remove("hidden");
+  $("dashboard").classList.add("hidden");
 }
+
+function showDashboard() {
+  $("loginPanel").classList.add("hidden");
+  $("dashboard").classList.remove("hidden");
+}
+
+/* =========================
+   로그인
+========================= */
 
 $("loginForm").addEventListener("submit", async event => {
   event.preventDefault();
-  clearMessage("loginError");
 
   const button = $("loginButton");
+  const password = $("password").value;
+
   button.disabled = true;
   button.textContent = "로그인 중...";
+  $("loginStatus").textContent = "";
 
   try {
     const data = await api("/login", {
       method: "POST",
-      body: JSON.stringify({ password: $("password").value })
+      body: JSON.stringify({ password })
     });
 
-    sessionStorage.setItem(TOKEN_KEY, data.token);
+    token = data.token;
+    localStorage.setItem("p_auth_admin_token", token);
+
     $("password").value = "";
-    $("login").style.display = "none";
-    $("dashboard").style.display = "block";
+    showDashboard();
+
     await loadMembers();
-  } catch (err) {
-    showError("loginError", err.message);
+
+  } catch (error) {
+    $("loginStatus").textContent = error.message;
+    $("loginStatus").className = "status error";
   } finally {
     button.disabled = false;
     button.textContent = "로그인";
   }
 });
 
+/* =========================
+   로그아웃
+========================= */
+
+function logout() {
+  token = "";
+  members = [];
+
+  localStorage.removeItem("p_auth_admin_token");
+
+  showLogin();
+  renderMembers();
+}
+
+$("logoutButton").addEventListener("click", logout);
+
+/* =========================
+   인증인 목록
+========================= */
+
+async function loadMembers() {
+  $("memberList").innerHTML =
+    '<div class="empty">목록을 불러오는 중...</div>';
+
+  try {
+    const data = await api("/members");
+
+    members = Array.isArray(data.members)
+      ? data.members
+      : [];
+
+    renderMembers();
+
+  } catch (error) {
+    $("memberList").textContent = error.message;
+    $("memberList").className = "status error";
+  }
+}
+
+function renderMembers() {
+  const list = $("memberList");
+  list.replaceChildren();
+
+  if (!members.length) {
+    const empty = document.createElement("div");
+    empty.className = "empty";
+    empty.textContent = "아직 인증인이 없습니다";
+    list.appendChild(empty);
+    return;
+  }
+
+  members.forEach(member => {
+    const card = document.createElement("div");
+    card.className = "member";
+
+    const image = document.createElement("img");
+    image.src = member.avatar || "";
+    image.alt = "프로필";
+    image.referrerPolicy = "no-referrer";
+    image.onerror = () => {
+      image.removeAttribute("src");
+    };
+
+    const info = document.createElement("div");
+    info.className = "member-info";
+
+    const name = document.createElement("div");
+    name.className = "member-name";
+    name.textContent = member.nickname || "이름 없음";
+
+    const status = document.createElement("div");
+    status.className = "member-status";
+    status.textContent = "인증 완료";
+
+    info.append(name, status);
+
+    const remove = document.createElement("button");
+    remove.className = "danger";
+    remove.textContent = "삭제";
+
+    remove.addEventListener("click", () => {
+      removeMember(member.id);
+    });
+
+    card.append(image, info, remove);
+    list.appendChild(card);
+  });
+}
+
+/* =========================
+   새로고침
+========================= */
+
+$("refreshButton").addEventListener("click", loadMembers);
+
+/* =========================
+   카카오 프로필 자동 조회
+========================= */
+
+async function previewProfile() {
+  const profile = $("profile").value.trim();
+
+  if (!profile) {
+    $("previewStatus").textContent =
+      "카카오 오픈프로필 주소를 입력하세요.";
+    $("previewStatus").className = "status error";
+    return;
+  }
+
+  const button = $("previewButton");
+
+  button.disabled = true;
+  button.textContent = "조회 중...";
+  $("previewStatus").textContent =
+    "카카오 프로필 정보를 조회하고 있습니다...";
+  $("previewStatus").className = "status";
+
+  try {
+    const data = await api("/profile-preview", {
+      method: "POST",
+      body: JSON.stringify({ profile })
+    });
+
+    if (data.nickname) {
+      $("nickname").value = data.nickname;
+    }
+
+    if (data.avatar) {
+      $("avatar").value = data.avatar;
+      $("previewImage").src = data.avatar;
+      $("previewImage").referrerPolicy = "no-referrer";
+      $("previewBox").classList.remove("hidden");
+    }
+
+    $("previewName").textContent =
+      data.nickname || "이름 정보를 찾지 못했습니다.";
+
+    $("previewStatus").textContent =
+      "프로필 정보를 가져왔습니다. 저장 전에 확인해 주세요.";
+    $("previewStatus").className = "status success";
+
+  } catch (error) {
+    $("previewStatus").textContent =
+      "자동 조회 실패: " + error.message +
+      "\n이름과 사진 주소를 직접 입력할 수 있습니다.";
+    $("previewStatus").className = "status error";
+
+  } finally {
+    button.disabled = false;
+    button.textContent = "프로필 정보 가져오기";
+  }
+}
+
+$("previewButton").addEventListener("click", previewProfile);
+
+$("profile").addEventListener("change", previewProfile);
+
+/* =========================
+   인증인 추가
+========================= */
+
 $("addForm").addEventListener("submit", async event => {
   event.preventDefault();
-  clearMessage("dashboardError");
-  $("status").textContent = "";
+
+  const button = $("addButton");
 
   const nickname = $("nickname").value.trim();
   const profile = $("profile").value.trim();
   const avatar = $("avatar").value.trim();
 
-  const button = $("addButton");
   button.disabled = true;
   button.textContent = "추가 중...";
+  $("dashboardStatus").textContent = "";
 
   try {
-    const data = await api("/members/add", {
+    await api("/members/add", {
       method: "POST",
-      body: JSON.stringify({ nickname, profile, avatar })
+      body: JSON.stringify({
+        nickname,
+        profile,
+        avatar
+      })
     });
 
     $("addForm").reset();
-    $("status").textContent = "인증인이 추가되었습니다.";
+    $("previewBox").classList.add("hidden");
+
+    $("previewStatus").textContent =
+      "프로필 주소를 입력하고 조회 버튼을 눌러 주세요.";
+
+    $("dashboardStatus").textContent =
+      "인증인이 정상적으로 추가되었습니다.";
+    $("dashboardStatus").className = "status success";
+
     await loadMembers();
-  } catch (err) {
-    showError("dashboardError", err.message);
+
+  } catch (error) {
+    $("dashboardStatus").textContent = error.message;
+    $("dashboardStatus").className = "status error";
+
   } finally {
     button.disabled = false;
     button.textContent = "인증인 추가";
   }
 });
 
-async function removeMember(id) {
-  if (!confirm("이 인증인을 목록에서 제거할까요?")) return;
+/* =========================
+   인증인 제거
+========================= */
 
-  clearMessage("dashboardError");
+async function removeMember(id) {
+  if (!confirm("이 인증인을 목록에서 제거할까요?")) {
+    return;
+  }
+
   try {
     await api("/members/remove", {
       method: "POST",
       body: JSON.stringify({ id })
     });
-    $("status").textContent = "인증인이 제거되었습니다.";
+
+    $("dashboardStatus").textContent =
+      "인증인이 제거되었습니다.";
+    $("dashboardStatus").className = "status success";
+
     await loadMembers();
-  } catch (err) {
-    showError("dashboardError", err.message);
+
+  } catch (error) {
+    $("dashboardStatus").textContent = error.message;
+    $("dashboardStatus").className = "status error";
   }
 }
 
-function renderMembers() {
-  const area = $("members");
-  area.replaceChildren();
+/* =========================
+   자동 로그인 확인
+========================= */
 
-  members.forEach(member => {
-    const item = document.createElement("div");
-    item.className = "member";
+async function init() {
+  if (!token) {
+    showLogin();
+    return;
+  }
 
-    const img = document.createElement("img");
-    img.alt = "";
-    img.src = member.avatar || "";
-    img.onerror = () => {
-      img.removeAttribute("src");
-      img.alt = "✦";
-    };
+  showDashboard();
 
-    const info = document.createElement("div");
-    info.className = "member-info";
-
-    const name = document.createElement("strong");
-    name.textContent = member.nickname;
-
-    const link = document.createElement("a");
-    link.textContent = member.profile;
-    link.href = member.profile;
-    link.target = "_blank";
-    link.rel = "noopener noreferrer";
-
-    const remove = document.createElement("button");
-    remove.className = "remove";
-    remove.textContent = "제거";
-    remove.type = "button";
-    remove.addEventListener("click", () => removeMember(member.id));
-
-    info.append(name, link);
-    item.append(img, info, remove);
-    area.append(item);
-  });
-
-  $("count").textContent = `등록된 인증인 ${members.length}명`;
+  try {
+    await loadMembers();
+  } catch {
+    logout();
+  }
 }
 
-$("logoutButton").addEventListener("click", () => {
-  sessionStorage.removeItem(TOKEN_KEY);
-  $("dashboard").style.display = "none";
-  $("login").style.display = "block";
-  clearMessage("loginError");
-});
+init();
 </script>
+
 </body>
 </html>
