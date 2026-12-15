@@ -1,0 +1,341 @@
+
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>인증인 관리자</title>
+
+<style>
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    min-height: 100vh;
+    background: #050505;
+    color: #fff;
+    font-family: Arial, sans-serif;
+    overflow-x: hidden;
+}
+
+.stars {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    background-image:
+        radial-gradient(1px 1px at 20% 30%, #fff 99%, transparent),
+        radial-gradient(1px 1px at 70% 60%, #fff 99%, transparent),
+        radial-gradient(2px 2px at 40% 80%, #fff 99%, transparent),
+        radial-gradient(1px 1px at 90% 20%, #fff 99%, transparent);
+    background-size: 180px 180px;
+    opacity: .35;
+}
+
+.container {
+    width: min(440px, calc(100% - 32px));
+    margin: 0 auto;
+    padding: 70px 0;
+    position: relative;
+    z-index: 1;
+}
+
+.panel {
+    background: rgba(255,255,255,.055);
+    border: 1px solid rgba(255,255,255,.14);
+    border-radius: 22px;
+    padding: 28px;
+    backdrop-filter: blur(22px);
+    box-shadow: 0 15px 60px rgba(0,0,0,.4);
+}
+
+h1 {
+    font-size: 25px;
+    margin-bottom: 9px;
+}
+
+.subtitle {
+    color: #999;
+    font-size: 13px;
+    margin-bottom: 25px;
+}
+
+input {
+    width: 100%;
+    padding: 14px;
+    margin-bottom: 12px;
+    border-radius: 12px;
+    border: 1px solid #333;
+    outline: none;
+    background: rgba(0,0,0,.55);
+    color: white;
+    font-size: 14px;
+}
+
+input:focus {
+    border-color: #aaa;
+}
+
+button {
+    width: 100%;
+    padding: 14px;
+    border: none;
+    border-radius: 12px;
+    background: #fff;
+    color: #000;
+    font-weight: bold;
+    cursor: pointer;
+    transition: .2s;
+}
+
+button:hover {
+    opacity: .8;
+}
+
+.error {
+    color: #aaa;
+    font-size: 12px;
+    margin-top: 12px;
+    display: none;
+}
+
+#dashboard {
+    display: none;
+}
+
+.section {
+    margin-top: 25px;
+}
+
+.section h2 {
+    font-size: 16px;
+    margin-bottom: 13px;
+}
+
+.member {
+    padding: 15px;
+    margin-top: 10px;
+    border: 1px solid #333;
+    background: rgba(255,255,255,.04);
+    border-radius: 13px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.member-info {
+    min-width: 0;
+}
+
+.member-info strong {
+    display: block;
+    font-size: 14px;
+    overflow-wrap: anywhere;
+}
+
+.member-info a {
+    display: block;
+    color: #aaa;
+    font-size: 11px;
+    margin-top: 5px;
+    overflow-wrap: anywhere;
+}
+
+.remove {
+    width: auto;
+    padding: 9px 12px;
+    background: #fff;
+    color: #000;
+    flex-shrink: 0;
+    font-size: 12px;
+}
+
+.count {
+    color: #aaa;
+    font-size: 12px;
+    margin-top: 12px;
+}
+
+@media(max-width: 480px) {
+    .container {
+        padding-top: 35px;
+    }
+    .panel {
+        padding: 22px;
+    }
+}
+</style>
+</head>
+
+<body>
+<div class="stars"></div>
+
+<main class="container">
+
+    <!-- 로그인 -->
+    <section class="panel" id="login">
+        <h1>관리자 로그인</h1>
+        <p class="subtitle">인증인 목록 관리 시스템</p>
+
+        <input
+            type="password"
+            id="password"
+            placeholder="관리자 비밀번호"
+            autocomplete="current-password"
+        >
+
+        <button onclick="login()">로그인</button>
+        <p class="error" id="error">비밀번호가 올바르지 않습니다.</p>
+    </section>
+
+    <!-- 관리자 -->
+    <section class="panel" id="dashboard">
+        <h1>인증인 관리자</h1>
+        <p class="subtitle">인증인 목록을 관리합니다.</p>
+
+        <div class="section">
+            <h2>인증인 추가</h2>
+
+            <input id="nickname" placeholder="닉네임">
+            <input id="profile" placeholder="카카오 오픈프로필 주소">
+
+            <button onclick="addMember()">인증인 추가</button>
+        </div>
+
+        <div class="section">
+            <h2>등록된 인증인</h2>
+            <div id="members"></div>
+            <p class="count" id="count">등록된 인증인 0명</p>
+        </div>
+
+        <div class="section">
+            <button onclick="logout()">로그아웃</button>
+        </div>
+    </section>
+
+</main>
+
+<script>
+/*
+  시연용 로그인입니다.
+  브라우저에서 암호를 확인하므로 실제 보안 기능은 아닙니다.
+  실제 관리자 인증은 서버에서 처리해야 합니다.
+*/
+const DEMO_PASSWORD = "여기에_시연용_비밀번호";
+
+let members = [];
+
+try {
+    members = JSON.parse(localStorage.getItem("p_auth_members")) || [];
+} catch {
+    members = [];
+}
+
+function login() {
+    const value = document.getElementById("password").value;
+
+    if (value === DEMO_PASSWORD) {
+        document.getElementById("login").style.display = "none";
+        document.getElementById("dashboard").style.display = "block";
+        document.getElementById("error").style.display = "none";
+        renderMembers();
+    } else {
+        document.getElementById("error").style.display = "block";
+    }
+}
+
+function logout() {
+    document.getElementById("dashboard").style.display = "none";
+    document.getElementById("login").style.display = "block";
+    document.getElementById("password").value = "";
+}
+
+function saveMembers() {
+    localStorage.setItem("p_auth_members", JSON.stringify(members));
+}
+
+function addMember() {
+    const nickname = document.getElementById("nickname").value.trim();
+    const profile = document.getElementById("profile").value.trim();
+
+    if (!nickname || !profile) {
+        alert("닉네임과 오픈프로필 주소를 입력해 주세요.");
+        return;
+    }
+
+    try {
+        const url = new URL(profile);
+        if (url.protocol !== "https:") {
+            alert("HTTPS 주소를 입력해 주세요.");
+            return;
+        }
+    } catch {
+        alert("올바른 프로필 주소를 입력해 주세요.");
+        return;
+    }
+
+    members.push({
+        id: Date.now(),
+        nickname,
+        profile
+    });
+
+    saveMembers();
+
+    document.getElementById("nickname").value = "";
+    document.getElementById("profile").value = "";
+
+    renderMembers();
+}
+
+function removeMember(id) {
+    if (!confirm("이 인증인을 제거할까요?")) return;
+
+    members = members.filter(member => member.id !== id);
+    saveMembers();
+    renderMembers();
+}
+
+function renderMembers() {
+    const area = document.getElementById("members");
+    area.replaceChildren();
+
+    members.forEach(member => {
+        const item = document.createElement("div");
+        item.className = "member";
+
+        const info = document.createElement("div");
+        info.className = "member-info";
+
+        const name = document.createElement("strong");
+        name.textContent = member.nickname;
+
+        const link = document.createElement("a");
+        link.textContent = member.profile;
+        link.href = member.profile;
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+
+        const remove = document.createElement("button");
+        remove.className = "remove";
+        remove.textContent = "제거";
+        remove.addEventListener("click", () => removeMember(member.id));
+
+        info.append(name, link);
+        item.append(info, remove);
+        area.append(item);
+    });
+
+    document.getElementById("count").textContent =
+        `등록된 인증인 ${members.length}명`;
+}
+
+document.getElementById("password").addEventListener("keydown", event => {
+    if (event.key === "Enter") login();
+});
+</script>
+</body>
+</html>
