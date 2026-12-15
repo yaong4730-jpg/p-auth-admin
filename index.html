@@ -323,7 +323,7 @@ button:disabled{
         id="password"
         type="password"
         placeholder="비밀번호 입력"
-        autocomplete="current-password"
+        autocomplete="off"
         required
       >
     </div>
@@ -423,7 +423,12 @@ const API = "https://p-auth-api.yaong4730.workers.dev";
 
 const $ = id => document.getElementById(id);
 
-let token = localStorage.getItem("p_auth_admin_token") || "";
+/*
+  중요:
+  토큰은 메모리에만 보관.
+  localStorage / sessionStorage / cookie 사용 안 함.
+*/
+let token = "";
 let members = [];
 let fetchedProfile = null;
 
@@ -519,27 +524,41 @@ $("loginForm").addEventListener("submit",async e=>{
   e.preventDefault();
 
   const button=$("loginButton");
+  const passwordInput=$("password");
+
+  const password=passwordInput.value;
+
   button.disabled=true;
   button.textContent="로그인 중...";
 
   $("loginStatus").textContent="";
+  $("loginStatus").className="status";
 
   try{
     const data=await api("/login",{
       method:"POST",
-      body:JSON.stringify({
-        password:$("password").value
-      })
+      body:JSON.stringify({password})
     });
 
-    token=data.token;
-    localStorage.setItem("p_auth_admin_token",token);
+    /*
+      비밀번호는 저장하지 않고,
+      JWT도 브라우저 저장소에 기록하지 않음.
+    */
+    passwordInput.value="";
 
-    $("password").value="";
+    if(!data.token){
+      throw new Error("인증 토큰을 받지 못했습니다.");
+    }
+
+    token=data.token;
+
     showDashboard();
     await loadMembers();
 
   }catch(error){
+    token="";
+    passwordInput.value="";
+
     $("loginStatus").textContent=error.message;
     $("loginStatus").className="status error";
 
@@ -555,10 +574,17 @@ function logout(){
   members=[];
   fetchedProfile=null;
 
-  localStorage.removeItem("p_auth_admin_token");
+  $("password").value="";
+  $("profile").value="";
 
-  showLogin();
+  resetPreview();
+
+  $("dashboardStatus").textContent="";
+  $("loginStatus").textContent="";
+  $("loginStatus").className="status";
+
   renderMembers();
+  showLogin();
 }
 
 $("logoutButton").addEventListener("click",logout);
@@ -674,7 +700,6 @@ async function previewProfile(){
       throw new Error("이름 또는 프로필 사진을 가져오지 못했습니다.");
     }
 
-    // HTTP와 HTTPS 모두 허용
     const avatarURL=validateWebURL(data.avatar);
 
     fetchedProfile={
@@ -781,20 +806,22 @@ async function removeMember(id){
   }
 }
 
-/* 시작 */
-async function init(){
-  if(!token){
-    showLogin();
-    return;
-  }
-
-  showDashboard();
-
-  try{
-    await loadMembers();
-  }catch{
+/*
+  페이지가 새로 열리거나 새로고침되면
+  JavaScript 메모리가 초기화되어 token은 빈 문자열.
+  BFCache로 복원되는 경우도 재로그인 처리.
+*/
+window.addEventListener("pageshow",event=>{
+  if(event.persisted){
     logout();
   }
+});
+
+/* 시작: 자동 로그인 절대 실행하지 않음 */
+function init(){
+  token="";
+  $("password").value="";
+  showLogin();
 }
 
 init();
