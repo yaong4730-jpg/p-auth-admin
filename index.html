@@ -189,15 +189,27 @@ button:disabled{
 .actions{
   display:flex;
   gap:7px;
+  flex-wrap:wrap;
+  justify-content:flex-end;
 }
 
 .small-btn{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
   padding:9px 11px;
   background:rgba(255,255,255,.1);
   color:white;
   border:1px solid rgba(255,255,255,.12);
   border-radius:9px;
   font-size:11px;
+  font-family:inherit;
+  text-decoration:none;
+  white-space:nowrap;
+}
+
+.small-btn:hover{
+  background:rgba(255,255,255,.18);
 }
 
 .empty{
@@ -296,6 +308,9 @@ button:disabled{
 @media(max-width:420px){
   .container{padding-top:38px}
   .panel{padding:20px}
+  .topbar{align-items:flex-start}
+  .actions{gap:5px}
+  .small-btn{padding:8px 9px}
 }
 </style>
 </head>
@@ -328,7 +343,7 @@ button:disabled{
       >
     </div>
 
-    <button class="primary" id="loginButton">
+    <button class="primary" id="loginButton" type="submit">
       로그인
     </button>
   </form>
@@ -346,8 +361,20 @@ button:disabled{
     </div>
 
     <div class="actions">
-      <button class="small-btn" id="refreshButton">새로고침</button>
-      <button class="small-btn" id="logoutButton">로그아웃</button>
+      <a
+        class="small-btn"
+        href="https://plain-dew-09ab.yaong4730.workers.dev/"
+        target="_blank"
+        rel="noopener noreferrer"
+      >공개 페이지</a>
+
+      <button class="small-btn" id="refreshButton" type="button">
+        새로고침
+      </button>
+
+      <button class="small-btn" id="logoutButton" type="button">
+        로그아웃
+      </button>
     </div>
   </div>
 
@@ -418,13 +445,16 @@ button:disabled{
 </main>
 
 <script>
-/* API */
+/* =====================================
+   API 및 사이트 주소
+===================================== */
+
 const API = "https://p-auth-api.yaong4730.workers.dev";
+const PUBLIC_SITE = "https://plain-dew-09ab.yaong4730.workers.dev/";
 
 const $ = id => document.getElementById(id);
 
 /*
-  중요:
   토큰은 메모리에만 보관.
   localStorage / sessionStorage / cookie 사용 안 함.
 */
@@ -432,17 +462,27 @@ let token = "";
 let members = [];
 let fetchedProfile = null;
 
-/* 별 배경 */
+
+/* =====================================
+   별 배경
+===================================== */
+
 for(let i=0;i<100;i++){
   const star=document.createElement("div");
+
   star.className="star";
   star.style.left=Math.random()*100+"%";
   star.style.top=Math.random()*100+"%";
   star.style.animationDelay=Math.random()*3+"s";
+
   $("stars").appendChild(star);
 }
 
-/* URL 검사 */
+
+/* =====================================
+   URL 검사
+===================================== */
+
 function validateWebURL(value){
   let url;
 
@@ -473,8 +513,13 @@ function validateKakaoURL(value){
   return url;
 }
 
-/* API 통신 */
+
+/* =====================================
+   API 통신
+===================================== */
+
 async function api(path,options={}){
+
   const headers={
     "Content-Type":"application/json",
     ...(options.headers||{})
@@ -484,10 +529,16 @@ async function api(path,options={}){
     headers.Authorization="Bearer "+token;
   }
 
-  const res=await fetch(API+path,{
-    ...options,
-    headers
-  });
+  let res;
+
+  try{
+    res=await fetch(API+path,{
+      ...options,
+      headers
+    });
+  }catch{
+    throw new Error("서버에 연결할 수 없습니다. API 주소와 서버 상태를 확인하세요.");
+  }
 
   let data;
 
@@ -498,6 +549,7 @@ async function api(path,options={}){
   }
 
   if(!res.ok){
+
     if(res.status===401 && path!=="/login"){
       logout();
     }
@@ -508,7 +560,11 @@ async function api(path,options={}){
   return data;
 }
 
-/* 화면 */
+
+/* =====================================
+   화면 전환
+===================================== */
+
 function showLogin(){
   $("loginPanel").classList.remove("hidden");
   $("dashboard").classList.add("hidden");
@@ -519,13 +575,17 @@ function showDashboard(){
   $("dashboard").classList.remove("hidden");
 }
 
-/* 로그인 */
+
+/* =====================================
+   로그인
+===================================== */
+
 $("loginForm").addEventListener("submit",async e=>{
+
   e.preventDefault();
 
   const button=$("loginButton");
   const passwordInput=$("password");
-
   const password=passwordInput.value;
 
   button.disabled=true;
@@ -535,15 +595,12 @@ $("loginForm").addEventListener("submit",async e=>{
   $("loginStatus").className="status";
 
   try{
+
     const data=await api("/login",{
       method:"POST",
       body:JSON.stringify({password})
     });
 
-    /*
-      비밀번호는 저장하지 않고,
-      JWT도 브라우저 저장소에 기록하지 않음.
-    */
     passwordInput.value="";
 
     if(!data.token){
@@ -556,6 +613,7 @@ $("loginForm").addEventListener("submit",async e=>{
     await loadMembers();
 
   }catch(error){
+
     token="";
     passwordInput.value="";
 
@@ -563,13 +621,20 @@ $("loginForm").addEventListener("submit",async e=>{
     $("loginStatus").className="status error";
 
   }finally{
+
     button.disabled=false;
     button.textContent="로그인";
+
   }
 });
 
-/* 로그아웃 */
+
+/* =====================================
+   로그아웃
+===================================== */
+
 function logout(){
+
   token="";
   members=[];
   fetchedProfile=null;
@@ -589,41 +654,65 @@ function logout(){
 
 $("logoutButton").addEventListener("click",logout);
 
-/* 목록 불러오기 */
+
+/* =====================================
+   인증인 목록 불러오기
+===================================== */
+
 async function loadMembers(){
+
   $("memberList").innerHTML=
     '<div class="empty">불러오는 중...</div>';
 
   try{
+
     const data=await api("/members");
 
     members=Array.isArray(data.members)?data.members:[];
+
     renderMembers();
 
   }catch(error){
-    $("memberList").textContent=error.message;
-    $("memberList").className="status error";
+
+    $("memberList").replaceChildren();
+
+    const message=document.createElement("div");
+    message.className="status error";
+    message.textContent=error.message;
+
+    $("memberList").appendChild(message);
+
   }
 }
 
-/* 목록 표시 */
+
+/* =====================================
+   인증인 목록 표시
+===================================== */
+
 function renderMembers(){
+
   const list=$("memberList");
   list.replaceChildren();
 
   if(!members.length){
+
     const empty=document.createElement("div");
+
     empty.className="empty";
     empty.textContent="아직 인증인이 없습니다";
+
     list.appendChild(empty);
     return;
   }
 
   members.forEach(member=>{
+
     const card=document.createElement("div");
     card.className="member";
 
     const img=document.createElement("img");
+
     img.src=member.avatar||"";
     img.alt="프로필";
     img.referrerPolicy="no-referrer";
@@ -643,47 +732,76 @@ function renderMembers(){
     info.append(name,status);
 
     const remove=document.createElement("button");
+
     remove.className="danger";
     remove.textContent="삭제";
-    remove.addEventListener("click",()=>removeMember(member.id));
+
+    remove.addEventListener("click",()=>{
+      removeMember(member.id);
+    });
 
     card.append(img,info,remove);
     list.appendChild(card);
+
   });
 }
 
-/* 새로고침 */
+
+/* =====================================
+   새로고침
+===================================== */
+
 $("refreshButton").addEventListener("click",loadMembers);
 
-/* 조회 결과 초기화 */
+
+/* =====================================
+   프로필 조회 결과 초기화
+===================================== */
+
 function resetPreview(){
+
   fetchedProfile=null;
+
   $("previewBox").classList.add("hidden");
   $("addButton").disabled=true;
   $("previewImage").removeAttribute("src");
+  $("previewName").textContent="";
+
 }
 
-/* 프로필 자동 조회 */
+
+/* =====================================
+   카카오 프로필 자동 조회
+===================================== */
+
 async function previewProfile(){
+
   const profile=$("profile").value.trim();
 
   resetPreview();
 
   if(!profile){
+
     $("previewStatus").textContent="카카오 오픈프로필 주소를 입력하세요.";
     $("previewStatus").className="status error";
+
     return;
   }
 
   try{
+
     validateKakaoURL(profile);
+
   }catch(error){
+
     $("previewStatus").textContent=error.message;
     $("previewStatus").className="status error";
+
     return;
   }
 
   const button=$("previewButton");
+
   button.disabled=true;
   button.textContent="조회 중...";
 
@@ -691,6 +809,7 @@ async function previewProfile(){
   $("previewStatus").className="status";
 
   try{
+
     const data=await api("/profile-preview",{
       method:"POST",
       body:JSON.stringify({profile})
@@ -710,6 +829,7 @@ async function previewProfile(){
 
     $("previewImage").src=avatarURL.href;
     $("previewImage").referrerPolicy="no-referrer";
+
     $("previewName").textContent=fetchedProfile.nickname;
 
     $("previewBox").classList.remove("hidden");
@@ -719,26 +839,41 @@ async function previewProfile(){
     $("previewStatus").className="status success";
 
   }catch(error){
+
     $("previewStatus").textContent="조회 실패: "+error.message;
     $("previewStatus").className="status error";
 
   }finally{
+
     button.disabled=false;
     button.textContent="프로필 정보 자동 조회";
+
   }
 }
 
 $("previewButton").addEventListener("click",previewProfile);
 
-/* 링크 변경 시 기존 조회 결과 폐기 */
+
+/* =====================================
+   링크 변경 시 기존 조회 결과 폐기
+===================================== */
+
 $("profile").addEventListener("input",()=>{
+
   resetPreview();
+
   $("previewStatus").textContent="주소가 변경되었습니다. 다시 조회해 주세요.";
   $("previewStatus").className="status";
+
 });
 
-/* 인증인 추가 */
+
+/* =====================================
+   인증인 추가
+===================================== */
+
 $("addForm").addEventListener("submit",async e=>{
+
   e.preventDefault();
 
   const profile=$("profile").value.trim();
@@ -747,16 +882,20 @@ $("addForm").addEventListener("submit",async e=>{
     !fetchedProfile ||
     fetchedProfile.profile!==profile
   ){
+
     $("dashboardStatus").textContent="먼저 프로필 정보를 자동 조회해 주세요.";
     $("dashboardStatus").className="status error";
+
     return;
   }
 
   const button=$("addButton");
+
   button.disabled=true;
   button.textContent="추가 중...";
 
   try{
+
     await api("/members/add",{
       method:"POST",
       body:JSON.stringify({
@@ -767,29 +906,41 @@ $("addForm").addEventListener("submit",async e=>{
     });
 
     $("addForm").reset();
+
     resetPreview();
 
     $("previewStatus").textContent="프로필 주소를 입력하고 조회해 주세요.";
+
     $("dashboardStatus").textContent="인증인이 추가되었습니다.";
     $("dashboardStatus").className="status success";
 
     await loadMembers();
 
   }catch(error){
+
     $("dashboardStatus").textContent=error.message;
     $("dashboardStatus").className="status error";
 
   }finally{
+
     button.textContent="인증인 추가";
     button.disabled=!fetchedProfile;
+
   }
+
 });
 
-/* 인증인 삭제 */
+
+/* =====================================
+   인증인 삭제
+===================================== */
+
 async function removeMember(id){
+
   if(!confirm("이 인증인을 삭제할까요?"))return;
 
   try{
+
     await api("/members/remove",{
       method:"POST",
       body:JSON.stringify({id})
@@ -801,30 +952,43 @@ async function removeMember(id){
     await loadMembers();
 
   }catch(error){
+
     $("dashboardStatus").textContent=error.message;
     $("dashboardStatus").className="status error";
+
   }
+
 }
 
-/*
-  페이지가 새로 열리거나 새로고침되면
-  JavaScript 메모리가 초기화되어 token은 빈 문자열.
-  BFCache로 복원되는 경우도 재로그인 처리.
-*/
+
+/* =====================================
+   BFCache 복원 시 재로그인
+===================================== */
+
 window.addEventListener("pageshow",event=>{
+
   if(event.persisted){
     logout();
   }
+
 });
 
-/* 시작: 자동 로그인 절대 실행하지 않음 */
+
+/* =====================================
+   시작
+===================================== */
+
 function init(){
+
   token="";
   $("password").value="";
+
   showLogin();
+
 }
 
 init();
+
 </script>
 
 </body>
